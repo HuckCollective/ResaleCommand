@@ -198,11 +198,23 @@ export function buildMemberPrefixAliasMap(members: ReadonlyArray<CoopMemberProfi
   for (const m of members || []) {
     const active = formatAutoHyphenPrefix(m?.inventoryPrefix);
     if (!active) continue;
-    map.set(active, active);
-    for (const hist of m?.historicalPrefixes || []) {
-      const cleanHist = formatAutoHyphenPrefix(hist);
-      if (cleanHist && cleanHist !== active) {
-        map.set(cleanHist, active);
+    const cleanHistoricals = (m?.historicalPrefixes || [])
+      .map((h) => formatAutoHyphenPrefix(h))
+      .filter(Boolean);
+    // Canonical org prefixes (HUCK-, PDXGL-, BB-) always remain the settlement target so a
+    // personal prefix alias can never swallow a collective org row on /coop/settlements.
+    const protectedCanonical = PROTECTED_BARCODE_PREFIXES.includes(active)
+      ? active
+      : cleanHistoricals.find((h) => PROTECTED_BARCODE_PREFIXES.includes(h)) || '';
+    const canonicalTarget = protectedCanonical || active;
+
+    map.set(canonicalTarget, canonicalTarget);
+    if (active !== canonicalTarget) {
+      map.set(active, canonicalTarget);
+    }
+    for (const cleanHist of cleanHistoricals) {
+      if (cleanHist !== canonicalTarget) {
+        map.set(cleanHist, canonicalTarget);
       }
     }
   }

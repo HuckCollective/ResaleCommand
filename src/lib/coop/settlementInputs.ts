@@ -282,7 +282,7 @@ export function resolvePartnerDisplayName(
       (m.historicalPrefixes || []).some((h) => formatAutoHyphenPrefix(h) === normPref)
   );
   if (rosterOwner?.name) {
-    return `${rosterOwner.name} (${normPref})`;
+    return rosterOwner.name;
   }
 
   for (const p of teamPartnerPrefixes || []) {
@@ -603,7 +603,8 @@ function buildSingleMonthSettlement(
         (m) => m.name.trim().toLowerCase() === rawMember.toLowerCase()
       );
       if (rosterMatch?.inventoryPrefix) {
-        const activeCuratorPrefix = formatAutoHyphenPrefix(rosterMatch.inventoryPrefix);
+        const rawCuratorPrefix = formatAutoHyphenPrefix(rosterMatch.inventoryPrefix);
+        const activeCuratorPrefix = prefixAliasMap.get(rawCuratorPrefix) || rawCuratorPrefix;
         orgReimbursementCents.set(
           activeCuratorPrefix,
           (orgReimbursementCents.get(activeCuratorPrefix) || 0) + amtCents
@@ -891,7 +892,8 @@ function buildSingleMonthSettlement(
   if (!isVenueScopedPreview) {
     const candidateCuratorPrefixes = new Set<string>(['HUCK-', 'PDXGL-']);
     for (const m of policyConfig.members) {
-      const mPref = formatAutoHyphenPrefix(m.inventoryPrefix);
+      const rawMPref = formatAutoHyphenPrefix(m.inventoryPrefix);
+      const mPref = prefixAliasMap.get(rawMPref) || rawMPref;
       if (mPref && mPref !== 'SWEAT-' && !findConsignorAgreement(policyConfig.consignors, mPref)) {
         candidateCuratorPrefixes.add(mPref);
       }
